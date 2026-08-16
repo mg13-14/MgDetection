@@ -12,7 +12,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
-#include <sys/statfs.h>
 #include <sys/sysctl.h>
 #include <sys/socket.h>
 #include <sys/mman.h>
