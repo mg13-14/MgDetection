@@ -19,8 +19,10 @@ final class IntegrityEngine {
 
     // MARK: 1. 关键系统函数归属校验（dlsym + dladdr 验证是否仍位于系统库，防 inline hook）
     private func checkFunctionIntegrity() -> CheckItem {
+        // Darwin 平台 RTLD_DEFAULT 的位模式为 -2
+        let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
         for name in ["open", "stat", "fork", "sysctl", "access"] {
-            guard let sym = dlsym(RTLD_DEFAULT, name) else { continue }
+            guard let sym = dlsym(rtldDefault, name) else { continue }
             var info = Dl_info()
             if dladdr(sym, &info) != 0, let fname = info.dli_fname {
                 let lib = String(cString: fname)
