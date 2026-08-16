@@ -60,7 +60,7 @@ static inline int mg_is_traced(void) {
 // 阻止调试器附加
 static inline int mg_deny_attach(void) {
     typedef int (*ptrace_ptr_t)(int _request, pid_t _pid, caddr_t _addr, int _data);
-    ptrace_ptr_t ptrace_ptr = (ptrace_ptr_t)dlsym(RTLD_SELF, "ptrace");
+    ptrace_ptr_t ptrace_ptr = (ptrace_ptr_t)dlsym(RTLD_DEFAULT, "ptrace");
     if (ptrace_ptr != NULL) {
         return ptrace_ptr(31 /* PT_DENY_ATTACH */, 0, NULL, 0);
     }

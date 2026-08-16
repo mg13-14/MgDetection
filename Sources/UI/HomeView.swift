@@ -25,7 +25,7 @@ struct HomeView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink { SettingsView() } label: {
                     Image(systemName: "gearshape.fill")
                         .foregroundStyle(Theme.accentGradient)
@@ -117,7 +117,10 @@ struct HomeView: View {
     }
 
     private var ringGradient: AngularGradient {
-        AngularGradient(colors: [Theme.accent, Theme.accent2, ringColor], center: .center)
+        AngularGradient(colors: [Theme.accent, Theme.accent2, ringColor],
+                        center: .center,
+                        startAngle: .degrees(0),
+                        endAngle: .degrees(360))
     }
 
     // MARK: 扫描中

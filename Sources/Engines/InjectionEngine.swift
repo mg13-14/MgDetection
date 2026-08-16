@@ -1,4 +1,5 @@
 import Foundation
+import MachO
 
 /// 外挂 / 注入检测引擎
 /// 参考主流游戏反作弊方案：dyld 动态库枚举、Frida 特征、Hook 框架库、RWX 内存页扫描
