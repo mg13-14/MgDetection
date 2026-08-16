@@ -5,8 +5,14 @@ import Combine
 final class ScanCoordinator: ObservableObject {
     @Published var isScanning = false
     @Published var progress: Double = 0
-    @Published var currentStage = ""
+    @Published var currentStepIndex = 0
+    @Published var currentStepName = ""
     @Published var report: ScanReport?
+
+    /// 全部检测步骤（共 9 步），扫描时动态构建
+    private(set) var allSteps: [ScanStep] = []
+
+    var totalSteps: Int { allSteps.count }
 
     func scan(deep: Bool) async {
         guard !isScanning else { return }
@@ -14,30 +20,47 @@ final class ScanCoordinator: ObservableObject {
         report = nil
         progress = 0
 
-        let stages: [(String, () -> EngineReport)] = [
-            ("越狱特征扫描", { JailbreakEngine.shared.run() }),
-            ("注入与外挂扫描", { InjectionEngine.shared.run() }),
-            ("调试器附加扫描", { DebuggerEngine.shared.run() }),
-            ("系统完整性校验", { IntegrityEngine.shared.run() })
+        let engines: [DetectionEngine] = [
+            JailbreakEngine.shared,
+            InjectionEngine.shared,
+            DebuggerEngine.shared,
+            IntegrityEngine.shared
         ]
+        allSteps = engines.flatMap { $0.steps }
+        let total = allSteps.count
+        let step = 1.0 / Double(total)
 
-        var reports: [EngineReport] = []
-        let step = 1.0 / Double(stages.count)
+        // 按引擎聚合结果
+        var reportByEngine: [String: [CheckItem]] = [:]
+        var engineOrder: [String] = []
+        var engineMeta: [String: (name: String, icon: String)] = [:]
+        for engine in engines {
+            engineOrder.append(engine.name)
+            engineMeta[engine.name] = (engine.name, engine.icon)
+            reportByEngine[engine.name] = []
+        }
 
-        for (index, stage) in stages.enumerated() {
-            currentStage = stage.0
-            // 引擎在后台执行，避免阻塞 UI
-            let report = await Task.detached(priority: .userInitiated) { stage.1() }.value
-            reports.append(report)
+        for (index, scanStep) in allSteps.enumerated() {
+            currentStepIndex = index
+            currentStepName = scanStep.name
+            // 步骤在后台执行，避免阻塞 UI
+            let captured = scanStep
+            let items = await Task.detached(priority: .userInitiated) { captured.run() }.value
+            reportByEngine[scanStep.engine, default: []].append(contentsOf: items)
             // 动画进度
-            for i in 1...10 {
-                try? await Task.sleep(nanoseconds: deep ? 45_000_000 : 25_000_000)
-                progress = Double(index) * step + step * Double(i) / 10.0
+            for i in 1...8 {
+                try? await Task.sleep(nanoseconds: deep ? 40_000_000 : 20_000_000)
+                progress = Double(index) * step + step * Double(i) / 8.0
             }
         }
 
+        let reports = engineOrder.compactMap { key -> EngineReport? in
+            guard let meta = engineMeta[key], let items = reportByEngine[key] else { return nil }
+            return EngineReport(name: meta.name, icon: meta.icon, items: items)
+        }
+
         report = ScanReport(engines: reports, date: Date())
-        currentStage = ""
+        currentStepName = ""
         isScanning = false
     }
 }

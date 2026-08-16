@@ -2,20 +2,20 @@ import Foundation
 
 /// 反调试检测引擎
 /// 参考游戏反外挂的调试器附加检测：P_TRACED 标志、PT_DENY_ATTACH、调试端口、父子进程异常
-final class DebuggerEngine {
+final class DebuggerEngine: DetectionEngine {
 
     static let shared = DebuggerEngine()
     private init() {}
 
-    func run() -> EngineReport {
-        var items: [CheckItem] = []
+    let name = "反调试检测"
+    let icon = "ant"
 
-        items.append(checkTracedFlag())
-        items.append(checkDebugPorts())
-        items.append(checkParentProcess())
-        items.append(enableDenyAttach())
-
-        return EngineReport(name: "反调试检测", icon: "ant", items: items)
+    var steps: [ScanStep] {
+        [
+            ScanStep(name: "调试器附加与端口检测", engine: name) { [self] in
+                [checkTracedFlag(), checkDebugPorts(), checkParentProcess(), enableDenyAttach()]
+            }
+        ]
     }
 
     // MARK: 1. sysctl 检测 P_TRACED（是否被调试器附加）

@@ -3,10 +3,30 @@ import UIKit
 
 /// 越狱检测引擎
 /// 综合文件特征、URL Scheme、沙盒写权限、fork 行为、符号链接、系统调用层多重验证
-final class JailbreakEngine {
+final class JailbreakEngine: DetectionEngine {
 
     static let shared = JailbreakEngine()
     private init() {}
+
+    let name = "越狱检测"
+    let icon = "iphone.gen3"
+
+    var steps: [ScanStep] {
+        [
+            ScanStep(name: "越狱特征文件扫描", engine: name) { [self] in
+                [checkSuspiciousFiles(), checkSystemCallLayer()]
+            },
+            ScanStep(name: "越狱应用 Scheme 检测", engine: name) { [self] in
+                [checkURLSchemes()]
+            },
+            ScanStep(name: "沙盒完整性验证", engine: name) { [self] in
+                [checkSandboxWrite(), checkForkBehavior()]
+            },
+            ScanStep(name: "符号链接与环境变量检查", engine: name) { [self] in
+                [checkSymbolicLinks(), checkEnvVariables()]
+            }
+        ]
+    }
 
     // MARK: - 可疑文件路径（越狱工具 / 包管理器 / 破解残留）
     private let suspiciousPaths: [String] = [
@@ -61,20 +81,6 @@ final class JailbreakEngine {
         "cydia", "sileo", "zbra", "filza", "undecimus",
         "substitute", "activator", "icleaner", "sshterm"
     ]
-
-    func run() -> EngineReport {
-        var items: [CheckItem] = []
-
-        items.append(checkSuspiciousFiles())
-        items.append(checkSystemCallLayer())
-        items.append(checkURLSchemes())
-        items.append(checkSandboxWrite())
-        items.append(checkForkBehavior())
-        items.append(checkSymbolicLinks())
-        items.append(checkEnvVariables())
-
-        return EngineReport(name: "越狱检测", icon: "iphone.gen3", items: items)
-    }
 
     // MARK: 1. 高层 API 文件检测
     private func checkSuspiciousFiles() -> CheckItem {

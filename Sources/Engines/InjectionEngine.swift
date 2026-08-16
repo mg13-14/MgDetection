@@ -3,10 +3,27 @@ import MachO
 
 /// 外挂 / 注入检测引擎
 /// 参考主流游戏反作弊方案：dyld 动态库枚举、Frida 特征、Hook 框架库、RWX 内存页扫描
-final class InjectionEngine {
+final class InjectionEngine: DetectionEngine {
 
     static let shared = InjectionEngine()
     private init() {}
+
+    let name = "外挂注入检测"
+    let icon = "puzzlepiece.extension"
+
+    var steps: [ScanStep] {
+        [
+            ScanStep(name: "动态库注入枚举", engine: name) { [self] in
+                [checkLoadedDylibs()]
+            },
+            ScanStep(name: "Frida 插桩检测", engine: name) { [self] in
+                [checkFridaArtifacts()]
+            },
+            ScanStep(name: "外挂工具与 RWX 内存扫描", engine: name) { [self] in
+                [checkInjectedFiles(), checkRWXMemory()]
+            }
+        ]
+    }
 
     // 已知 Hook / 注入框架动态库特征
     private let suspiciousDylibs: [String] = [
@@ -28,17 +45,6 @@ final class InjectionEngine {
         "/Library/MobileSubstrate/DynamicLibraries/AntiAntiDebug.dylib",
         "/Library/MobileSubstrate/DynamicLibraries/TSModifier.dylib"
     ]
-
-    func run() -> EngineReport {
-        var items: [CheckItem] = []
-
-        items.append(checkLoadedDylibs())
-        items.append(checkFridaArtifacts())
-        items.append(checkInjectedFiles())
-        items.append(checkRWXMemory())
-
-        return EngineReport(name: "外挂注入检测", icon: "puzzlepiece.extension", items: items)
-    }
 
     // MARK: 1. 枚举进程已加载动态库（dyld 层）
     private func checkLoadedDylibs() -> CheckItem {

@@ -2,19 +2,20 @@ import Foundation
 
 /// 系统完整性引擎
 /// 参考游戏反外挂的 Hook 完整性校验与变速器检测：关键函数归属校验、时钟源一致性、可疑 OC 类
-final class IntegrityEngine {
+final class IntegrityEngine: DetectionEngine {
 
     static let shared = IntegrityEngine()
     private init() {}
 
-    func run() -> EngineReport {
-        var items: [CheckItem] = []
+    let name = "系统完整性"
+    let icon = "checkmark.seal"
 
-        items.append(checkFunctionIntegrity())
-        items.append(checkClockConsistency())
-        items.append(checkSuspiciousClasses())
-
-        return EngineReport(name: "系统完整性", icon: "checkmark.seal", items: items)
+    var steps: [ScanStep] {
+        [
+            ScanStep(name: "系统完整性与 Hook 校验", engine: name) { [self] in
+                [checkFunctionIntegrity(), checkClockConsistency(), checkSuspiciousClasses()]
+            }
+        ]
     }
 
     // MARK: 1. 关键系统函数归属校验（dlsym + dladdr 验证是否仍位于系统库，防 inline hook）

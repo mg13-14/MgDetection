@@ -14,6 +14,18 @@ enum ScanStatus {
     }
 }
 
+struct ScanStep {
+    let name: String
+    let engine: String
+    let run: () -> [CheckItem]
+}
+
+protocol DetectionEngine {
+    var name: String { get }
+    var icon: String { get }
+    var steps: [ScanStep] { get }
+}
+
 struct CheckItem: Identifiable {
     let id = UUID()
     let title: String

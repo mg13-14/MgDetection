@@ -123,18 +123,37 @@ struct HomeView: View {
                         endAngle: .degrees(360))
     }
 
-    // MARK: 扫描中
+    // MARK: 扫描中（分步进度：1/9、2/9 ...）
     private var scanningCard: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                ProgressView().tint(Theme.accent)
-                Text(coordinator.currentStage)
+        VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                Text("\(coordinator.currentStepIndex + 1)/\(coordinator.totalSteps)")
+                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Theme.accentGradient))
+
+                Text(coordinator.currentStepName)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+
                 Spacer()
+
+                ProgressView().tint(Theme.accent)
             }
+
             ProgressView(value: coordinator.progress)
                 .tint(Theme.accentGradient)
+
+            HStack(spacing: 6) {
+                ForEach(0..<coordinator.totalSteps, id: \.self) { i in
+                    Capsule()
+                        .fill(i <= coordinator.currentStepIndex ? Theme.accent : Color.white.opacity(0.12))
+                        .frame(height: 4)
+                }
+            }
         }
         .padding(20)
         .glassCard()
