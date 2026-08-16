@@ -1,0 +1,32 @@
+name: MgDetection
+options:
+  bundleIdPrefix: com.mg
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_LANGUAGE: zh-Hans
+
+targets:
+  MgDetection:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mg.detection
+        INFOPLIST_FILE: Sources/App/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/App/MgDetection-Bridging-Header.h
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
